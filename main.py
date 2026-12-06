@@ -15,6 +15,8 @@ def parse_book(html):
         if title_tag and price_tag and in_stock_tag:
             name = title_tag.get("title")
             href = title_tag.get("href")
+            if href:
+                href = f"https://books.toscrape.com/catalogue/{href}"
             price = price_tag.get_text(strip=True)
             in_stock = in_stock_tag.get_text(strip=True)
         else:
@@ -23,7 +25,7 @@ def parse_book(html):
             price = None
             in_stock = None
 
-        books.append({"name": name, "href": href, "price": price, "inStock": in_stock})
+        books.append({"name": name, "href": href, "price": price, "in_stock": in_stock})
 
     return books
 
@@ -38,10 +40,10 @@ async def fetch_page(session, url):
 
 async def main():
     urls = []
-    for i in range(1, 4):
+    for i in range(1, 6):
         urls.append(f"https://books.toscrape.com/catalogue/page-{i}.html")
-    agent = {"User-Agent": "agent"}
-    async with aiohttp.ClientSession(headers=agent, timeout=aiohttp.ClientTimeout(total=10)) as session:
+    books_parser = {"User-Agent": "BooksParser/1.0"}
+    async with aiohttp.ClientSession(headers=books_parser, timeout=aiohttp.ClientTimeout(total=10)) as session:
         tasks = []
         for url in urls:
             tasks.append(fetch_page(session, url))
@@ -51,7 +53,7 @@ async def main():
             if page is not None:
                 all_books.extend(parse_book(page))
         print(len(all_books))
-        with open("books.json", "w") as f:
+        with open("books.json", "w", encoding="utf-8") as f:
             json.dump(all_books, f, indent=2, ensure_ascii=False)
 
 if __name__ == "__main__":
