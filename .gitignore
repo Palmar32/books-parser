@@ -1,0 +1,6 @@
+.venv/
+myenv/
+__pycache__/
+.DS_Store
+.idea/
+books.json
